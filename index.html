@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ôn thi Pháp luật đại cương</title>
+<style>
+:root{--bg:#f6f7fb;--fg:#1c2230;--card:#fff;--mut:#667085;--bd:#d9dde7;--pri:#3b5bdb;--ok:#2f9e44;--okb:#e6f6ea;--bad:#e03131;--badb:#fdeaea;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151c;--fg:#e8ebf2;--card:#1c212c;--mut:#9aa3b5;--bd:#2f3646;--pri:#7c93f5;--okb:#17301f;--badb:#3a1c1c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12151c;--fg:#e8ebf2;--card:#1c212c;--mut:#9aa3b5;--bd:#2f3646;--pri:#7c93f5;--okb:#17301f;--badb:#3a1c1c;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:.2em 0}.mut{color:var(--mut);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin:12px 0}
+.q{font-weight:600;margin:0 0 12px}
+button{font:inherit;color:inherit;cursor:pointer}
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--bd);border-radius:10px;padding:10px 12px;margin:8px 0}
+.opt:hover:not(:disabled){border-color:var(--pri)}.opt.sel{border-color:var(--pri);background:color-mix(in srgb,var(--pri) 12%,var(--card))}
+.opt.ok{background:var(--okb);border-color:var(--ok)}.opt.bad{background:var(--badb);border-color:var(--bad);opacity:.8}
+.opt:disabled{cursor:default}
+.pri,.menu button{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:10px 16px;margin:6px 6px 0 0}
+.menu{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.menu button{text-align:left;padding:14px;margin:0}.menu small{display:block;opacity:.85}
+.top{display:flex;gap:10px;align-items:center;justify-content:space-between;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:8px 0;z-index:5}
+.top button{background:none;border:1px solid var(--bd);border-radius:8px;padding:6px 10px}
+.fb{margin:10px 0;min-height:1.5em}.g{color:var(--ok)}.r{color:var(--bad)}
+.bar{height:6px;background:var(--bd);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pri)}
+input.bl{font:inherit;color:inherit;background:var(--bg);border:0;border-bottom:2px solid var(--pri);width:9em;max-width:100%;padding:2px 4px;margin:0 3px;text-align:center}
+input.bl.ok{border-color:var(--ok);background:var(--okb)}input.bl.bad{border-color:var(--bad);background:var(--badb)}
+.score{font-size:2rem;font-weight:700}
+</style></head><body><div id="app"></div>
+<script>
+const ex=o=>({"@1":"Cả a và b đúng.","@2":"Cả a và b sai.","@3":"Cả a, b và c đều đúng."}[o]||o);
+const O1="Giữa các cơ quan nhà nước với nhau và với công dân|Quan hệ tài sản và nhân thân phi tài sản|Giữa nhà nước và người phạm tội|Nhân thân và tài sản phát sinh do việc kết hôn giữa nam và nữ";
+const TF="Đúng|Sai";const LOI="Cố ý trực tiếp|Cố ý gián tiếp|Vô ý do quá tự tin|Vô ý do cẩu thả";const TN="Hình sự|Dân sự|Hành chính|Kỷ luật";
+// Định dạng: [câu hỏi, "A|B|C|D", đáp án (0=a,1=b,2=c,3=d), giải thích]  -> thêm câu mới ở đây
+const Q=[
+["Nội dung của văn bản áp dụng pháp luật nêu ra:","Các quy tắc xử sự chung, áp dụng với mọi chủ thể.|Quy tắc xử sự cụ thể, áp dụng nhiều lần với mọi chủ thể.|Xác định quyền và nghĩa vụ pháp lý cụ thể đối với chủ thể đã được xác định.|@3",2,"Văn bản áp dụng pháp luật mang tính cá biệt: xác định quyền, nghĩa vụ cụ thể cho chủ thể xác định."],
+["Hoạt động áp dụng …… chỉ được tiến hành khi không có quy phạm pháp luật trực tiếp điều chỉnh và cũng không có quy phạm điều chỉnh vụ việc tương tự.","Tương tự quy phạm pháp luật|Tương tự pháp luật|Pháp luật tương tự|Cả a và b đúng.",1,"Không có cả quy phạm tương tự thì dựa vào nguyên tắc, tinh thần pháp luật: áp dụng tương tự pháp luật."],
+["Năng lực hành vi của pháp nhân được thực hiện bởi:","Các thành viên thành lập pháp nhân|Đại diện theo pháp luật của pháp nhân|Đại diện theo ủy quyền của pháp nhân|Cả b và c đều đúng.",3,"Pháp nhân hành động thông qua người đại diện (theo pháp luật hoặc theo ủy quyền)."],
+["Thời điểm xuất hiện năng lực pháp luật của cá nhân được Nhà nước công nhận là:","Khi đủ 6 tuổi|Khi đủ 14 tuổi|Khi đủ 16 tuổi|Cả a, b và c sai.",3,"Năng lực pháp luật xuất hiện từ khi sinh ra, không phụ thuộc độ tuổi."],
+["“Văn bản áp dụng pháp luật có tính …, áp dụng … đối với các cá nhân, tổ chức cụ thể trong những trường hợp xác định.”","bắt buộc, một lần|bắt buộc, nhiều lần|cá biệt, một lần|@3",2,"Tính cá biệt, áp dụng một lần (khác văn bản quy phạm áp dụng nhiều lần)."],
+["Lợi ích vật chất hoặc tinh thần mà chủ thể mong muốn thỏa mãn khi tham gia quan hệ pháp luật gọi là:","Đối tượng của quan hệ pháp luật|Khách thể của quan hệ pháp luật|Mục đích của quan hệ pháp luật|Nội dung của quan hệ pháp luật",1,"Khách thể = lợi ích vật chất, tinh thần mà các bên hướng tới."],
+["Quy phạm pháp luật xác định rõ trách nhiệm pháp lý của các chủ thể khi:","Vi phạm nghĩa vụ pháp lý.|Ngăn cản sự thực hiện quyền chủ thể.|@1|@2",2,"Cả hai hành vi đều dẫn đến trách nhiệm pháp lý."],
+["Bác sĩ A mổ cho bệnh nhân và để quên dao mổ trong bụng làm bệnh nhân chết. Bác sĩ A có lỗi gì?","Cố ý trực tiếp|Cố ý gián tiếp|Vô ý do quá tự tin|Vô ý do cẩu thả",3,"Không thấy trước hậu quả dù phải thấy và có thể thấy trước → vô ý do cẩu thả."],
+["Sự biến là sự kiện pháp lý:","không phụ thuộc vào ý chí chủ quan của con người,|được pháp luật quy định,|phụ thuộc vào ý chí chủ quan của con người,|Cả a và b đúng.",3,"Sự biến (bão lũ, cái chết tự nhiên…) xảy ra ngoài ý chí con người và được pháp luật gắn với hậu quả pháp lý."],
+["Nhà nước giành quyền tác động vào quan hệ pháp luật bằng cưỡng chế trong trường hợp nào?","Nhà nước thấy không cần duy trì quan hệ ấy|Khi có hành vi vi phạm pháp luật|Một bên trốn tránh trách nhiệm về hậu quả đã gây ra cho đối tác|@3",3,"Theo đáp án đề cương: cả ba trường hợp đều đúng."],
+["Ông A vận chuyển gia cầm bị bệnh, bị buộc tiêu hủy hết số gia cầm. Đây là biện pháp chế tài gì?","Hình sự|Hành chính|Dân sự|Kỷ luật",1,"Buộc tiêu hủy là biện pháp xử lý vi phạm hành chính."],
+["Nội dung của trách nhiệm pháp lý thể hiện:","Quyền và nghĩa vụ của các chủ thể tham gia|Chủ thể vi phạm pháp luật có nghĩa vụ gánh chịu hậu quả bất lợi|Thời hiệu truy cứu trách nhiệm pháp lý|Căn cứ để truy cứu trách nhiệm pháp lý",1,"Trách nhiệm pháp lý = nghĩa vụ gánh chịu hậu quả bất lợi do vi phạm."],
+["“Việc kết hôn phải được đăng ký tại cơ quan nhà nước có thẩm quyền, mọi hình thức kết hôn khác đều không có giá trị pháp lý.” Đây là bộ phận nào của quy phạm pháp luật?","giả định|quy định|quy định và chế tài|giả định và quy định",1,"Nêu cách xử sự bắt buộc → phần quy định."],
+["Yếu tố nào thuộc mặt khách quan của vi phạm pháp luật?","Lỗi cố ý trực tiếp|Hậu quả gây ra thiệt hại|Mục đích vi phạm|Động cơ, thủ đoạn vi phạm",1,"Mặt khách quan: hành vi trái pháp luật, hậu quả, quan hệ nhân quả… Lỗi, động cơ, mục đích thuộc mặt chủ quan."],
+["Đảm bảo nào là cơ sở của tất cả các đảm bảo khác đối với pháp chế xã hội chủ nghĩa?","Đảm bảo chính trị|Đảm bảo kinh tế|Đảm bảo tư tưởng|Đảm bảo pháp lý",1,"Kinh tế quyết định kiến trúc thượng tầng nên là cơ sở."],
+["Một trong những biểu hiện của lỗi vô ý do quá tự tin là:","mong muốn hậu quả đó xảy ra,|tin tưởng hậu quả đó không xảy ra,|cần phải thấy trước hậu quả đó,|để mặc cho hậu quả đó xảy ra.",1,"Quá tự tin: thấy trước hậu quả nhưng tin rằng nó không xảy ra hoặc ngăn được."],
+["Vì phóng nhanh, vượt ẩu, người lái xe gây tai nạn làm chết người. Trách nhiệm pháp lý áp dụng là:","Hình sự|Hình sự và dân sự|Hành chính|Kỷ luật và dân sự",1,"Chết người → trách nhiệm hình sự; bồi thường thiệt hại → trách nhiệm dân sự."],
+["Cơ cấu hợp thành quy phạm pháp luật thường có các bộ phận:","giả định, quy định|quy định, chế tài|quy định, giả định và chế tài|giả định, chế tài",2,"Ba bộ phận: giả định, quy định, chế tài."],
+["Đâu là tiêu chuẩn hàng đầu của một giả định?","Tính cố định|Tính xác định|Tính chế tài|@3",1,"Giả định phải xác định rõ hoàn cảnh, điều kiện, chủ thể."],
+["Năng lực chủ thể bao gồm hai yếu tố là năng lực pháp luật và …","năng lực hành vi.|năng lực sinh tồn.|@1|@2",0,"Năng lực chủ thể = năng lực pháp luật + năng lực hành vi."],
+["Một chủ thể pháp luật muốn trở thành chủ thể quan hệ pháp luật thì phải có đầy đủ năng lực pháp luật và năng lực hành vi. Đúng hay Sai?",TF,0,"Cần cả hai điều kiện."],
+["“Muốn trở thành chủ thể quan hệ pháp luật trước hết phải là chủ thể pháp luật.” Đúng hay Sai?",TF,0,"Phải có tư cách chủ thể pháp luật trước."],
+["Những quyền mà chủ thể được hưởng và nghĩa vụ mà chủ thể phải gánh vác gọi là:","Đối tượng của quan hệ pháp luật|Khách thể của quan hệ pháp luật|Mục đích của quan hệ pháp luật|Nội dung của quan hệ pháp luật",3,"Nội dung quan hệ pháp luật = quyền chủ thể + nghĩa vụ pháp lý."],
+["Căn cứ vào dấu hiệu ý chí của chủ thể, sự kiện pháp lý được chia thành:","sự kiện pháp lý đơn giản và phức tạp.|sự biến và hành vi.|@1|@2",1,"Sự biến (không phụ thuộc ý chí) và hành vi (phụ thuộc ý chí)."],
+["Hành vi là loại sự kiện pháp lý xuất hiện:","phụ thuộc vào ý chí của chủ thể|không phụ thuộc vào ý chí của chủ thể|được pháp luật quy định|Cả a, b và c đều sai.",0,"Hành vi do con người thực hiện theo ý chí."],
+["Áp dụng pháp luật được thực hiện trong các trường hợp:","Khi tranh chấp về quyền và nghĩa vụ pháp lý giữa các bên|Khi quan hệ pháp luật thay đổi hoặc chấm dứt|Nhà nước thấy cần tham gia để kiểm tra, giám sát|@3",3,"Cả ba trường hợp đều cần cơ quan nhà nước áp dụng."],
+["Giải quyết vụ việc pháp lý cụ thể dựa trên quy phạm của trường hợp tương tự (chưa có quy phạm trực tiếp) được gọi là:","áp dụng pháp luật tương tự|áp dụng tương tự pháp luật|áp dụng tương tự quy phạm pháp luật|Cả a, b và c đều sai.",2,"Có quy phạm điều chỉnh vụ việc tương tự → áp dụng tương tự quy phạm pháp luật."],
+["“Hành vi vi phạm pháp luật là sự kiện pháp lý.” Đúng hay Sai?",TF,0,"Vi phạm làm phát sinh quan hệ pháp luật (trách nhiệm pháp lý) nên là sự kiện pháp lý."],
+["Người thực hiện hành vi trái pháp luật nhìn thấy trước hậu quả nguy hại, nhưng mong muốn hành vi và hậu quả xảy ra, gọi là:","Lỗi cố ý gián tiếp|Lỗi vô ý do quá tự tin|Lỗi cố ý trực tiếp|Lỗi vô ý do cẩu thả",2,"Thấy trước + mong muốn hậu quả = cố ý trực tiếp."],
+["Chủ thể thấy trước hậu quả có thể xảy ra nhưng cho rằng mình khắc phục được, gọi là:","Lỗi cố ý gián tiếp|Lỗi vô ý do quá tự tin|Lỗi cố ý trực tiếp|Lỗi vô ý do cẩu thả",1,"Thấy trước nhưng tin hậu quả không xảy ra/ngăn được = quá tự tin."],
+["Lý do thúc đẩy chủ thể thực hiện hành vi vi phạm pháp luật gọi là:","Mục đích|Động cơ|Lỗi cố ý|Lỗi vô ý",1,"Động cơ là lý do thúc đẩy; mục đích là kết quả muốn đạt."],
+["Chủ thể của vi phạm hình sự là:","các cá nhân cụ thể|pháp nhân thương mại|Cả a và b sai.|Cả a và b đúng.",3,"Bộ luật hình sự 2015: cá nhân và pháp nhân thương mại."],
+["Việc áp dụng biện pháp cưỡng chế trong chế tài đối với chủ thể vi phạm pháp luật gọi là:","Áp dụng pháp luật|Thi hành pháp luật|Truy cứu trách nhiệm pháp luật|Truy cứu trách nhiệm pháp lý",3,"Định nghĩa truy cứu trách nhiệm pháp lý."],
+["Nguyên tắc truy cứu trách nhiệm pháp lý ở nước ta:","Chỉ truy cứu đối với hành vi|Truy cứu hành vi trái pháp luật khi có lỗi|Pháp chế, công bằng, công khai, nhanh chóng|@3",3,"Cả ba đều là nguyên tắc cơ bản."],
+["Trách nhiệm hình sự chỉ áp dụng đối với cá nhân và … khi họ …","tổ chức / phạm tội|pháp nhân thương mại / phạm tội|Cả a và b sai.|Cả a và b đúng.",1,"Chỉ pháp nhân thương mại, không phải mọi tổ chức."],
+["Yếu tố nào KHÔNG thuộc mặt chủ quan của vi phạm pháp luật?","Lỗi cố ý trực tiếp|Động cơ, mục đích|Hậu quả gây ra thiệt hại|Lỗi vô ý do quá tự tin",2,"Hậu quả thuộc mặt khách quan."],
+["Một trong những biểu hiện của lỗi vô ý do cẩu thả là:","mong muốn hậu quả đó xảy ra,|tin tưởng hậu quả đó không xảy ra,|không thấy trước hậu quả nguy hại,|để mặc cho hậu quả đó xảy ra.",2,"Cẩu thả: không thấy trước dù phải và có thể thấy trước."],
+["Đối tượng điều chỉnh của luật hành chính là quan hệ xã hội:",O1,0,"Luật hành chính điều chỉnh quan hệ quản lý nhà nước."],
+["Đối tượng điều chỉnh của luật hình sự là quan hệ xã hội:",O1,2,"Quan hệ giữa nhà nước và người phạm tội."],
+["Đối tượng điều chỉnh của luật hôn nhân và gia đình là quan hệ:",O1,3,"Quan hệ nhân thân và tài sản phát sinh từ hôn nhân."],
+["Đối tượng điều chỉnh của luật dân sự là quan hệ:",O1,1,"Quan hệ tài sản và nhân thân phi tài sản."],
+["Hành vi của người có chức vụ, quyền hạn lợi dụng chức vụ, quyền hạn đó vì vụ lợi gọi là:","Tham nhũng|Nhận hối lộ|Nhũng nhiễu vì vụ lợi|Đưa hối lộ",0,"Định nghĩa tham nhũng."],
+["Các yếu tố cấu thành của hành vi vi phạm pháp luật là:","Mặt khách quan, chủ quan|Giả định, quy định và chế tài|Chủ thể, khách thể|Cả a và c",3,"Bốn yếu tố: mặt khách quan, mặt chủ quan, chủ thể, khách thể."],
+["Chế tài bao gồm các loại:","Hình sự và hành chính|Hình sự, hành chính, kỷ luật, dân sự và bắt buộc|Hành chính, kỷ luật, dân sự|Kỷ luật, dân sự, hình sự và hành chính",3,"Bốn loại chế tài theo đề cương."],
+["Cơ quan thường trực của Quốc hội là:","Ủy ban Quốc hội|Ủy ban thường vụ Quốc hội|Hội đồng dân tộc|@3",1,"Ủy ban thường vụ Quốc hội."],
+["Cơ sở truy cứu trách nhiệm pháp lý là:","Nhân chứng|Vật chứng|Vi phạm pháp luật|Cả a và b đúng.",2,"Có vi phạm pháp luật mới truy cứu trách nhiệm."],
+["Pháp lệnh là văn bản do cơ quan nào ban hành?","Ủy ban thường vụ Quốc hội|Chủ tịch nước|Chính phủ|Cả a và b đúng.",0,"Pháp lệnh do Ủy ban thường vụ Quốc hội ban hành."],
+["Các hình thức thực hiện pháp luật bao gồm:","Tuân thủ và thi hành pháp luật|Áp dụng và tuân thủ pháp luật|Tuân thủ, thực hiện, sử dụng và áp dụng pháp luật|Tuân thủ, thi hành, sử dụng và áp dụng pháp luật",3,"Bốn hình thức: tuân thủ, thi hành, sử dụng, áp dụng."],
+["Quan hệ về bảo hiểm xã hội là đối tượng điều chỉnh của ngành luật nào?","Luật hành chính|Luật dân sự|Luật lao động|Luật kinh tế",2,"Bảo hiểm xã hội thuộc luật lao động."],
+["Văn bản có giá trị pháp lý cao nhất trong hệ thống văn bản ở nước ta là:","Luật|Hiến pháp|Pháp lệnh|Nghị quyết",1,"Hiến pháp là luật cơ bản."],
+["Thẩm quyền áp dụng trách nhiệm pháp lý hình sự thuộc về:","Cơ quan hành chính nhà nước|Tòa án nhân dân các cấp|Tổ chức xã hội, tập thể lao động khi được trao quyền|Cả A, B và C đều đúng.",1,"Chỉ Tòa án mới tuyên hình phạt."],
+["Văn bản quy phạm pháp luật KHÔNG thể áp dụng hiệu lực trở về trước trong trường hợp:","Quy định trách nhiệm pháp lý nặng hơn|Quy định trách nhiệm pháp lý mới|Quy định trách nhiệm pháp lý nhẹ hơn|Cả A và B đều đúng.",3,"Chỉ được hồi tố khi có lợi cho đối tượng (nhẹ hơn)."],
+["Phương pháp điều chỉnh của ngành luật dân sự là:","Bình đẳng|Thỏa thuận|Tự chịu trách nhiệm bằng tài sản|Cả A, B và C đều đúng.",3,"Cả ba đặc trưng của luật dân sự."],
+["Năng lực chủ thể của pháp nhân chấm dứt khi pháp nhân:","Bị giải thể|Bị xóa tên khỏi danh sách đăng ký hoạt động|Vi phạm pháp luật|Cả A và B đúng.",3,"Vi phạm pháp luật chưa đương nhiên chấm dứt."],
+["Động cơ của người có hành vi tham nhũng là:","vì vụ lợi|mưu cầu lợi ích riêng|động cơ cá nhân khác|Cả A, B và C đúng.",3,"Tất cả đều là động cơ cá nhân."],
+["Doanh nghiệp xả chất thải ra sông/biển gây ô nhiễm nặng, cá chết hàng loạt. Trách nhiệm pháp lý áp dụng là:","Hình sự|Dân sự|Hành chính|Kỷ luật",0,"Hậu quả đặc biệt nghiêm trọng → có thể bị truy cứu trách nhiệm hình sự (pháp nhân thương mại)."],
+["Năng lực hành vi xuất hiện ở cá nhân khi:","Được sinh ra|Có khả năng nhận thức|Đạt đến độ tuổi nhất định|Cả b và c đúng.",3,"Phụ thuộc nhận thức và độ tuổi."],
+["Quan hệ pháp luật được hình thành do:","Ý chí của cá nhân tham gia|Ý chí của tổ chức xã hội|Ý chí của nhà nước|Ý chí của pháp nhân",2,"Quan hệ pháp luật mang ý chí nhà nước."],
+["Để đảm bảo tính thống nhất trong xây dựng, thực hiện và áp dụng pháp luật cần:","Tôn trọng tính tối cao của Hiến pháp và pháp luật|Đảm bảo tính thống nhất của pháp chế trong cả nước|Cả a và b đúng.|Cả a và b sai.",2,"Cả hai yêu cầu đều cần."],
+["Các văn bản quy phạm pháp luật do cùng một cơ quan ban hành mà có quy định khác nhau về cùng một vấn đề thì áp dụng theo:","Quy định của văn bản có giá trị pháp lý cao hơn|Quy định của văn bản ban hành sau|@1|@2",1,"Cùng cơ quan ban hành thì ưu tiên văn bản ban hành sau. ⚠ Đề cương highlight không thống nhất (b và c), nên xác nhận với giảng viên."],
+["Quyết định là văn bản quy phạm pháp luật thuộc thẩm quyền ban hành của:","Thủ tướng Chính phủ.|Tổng kiểm toán Nhà nước.|Ủy ban nhân dân.|@3",3,"Cả ba chủ thể đều có thẩm quyền ban hành quyết định là văn bản quy phạm pháp luật."],
+["Để phân biệt ngành luật với các đạo luật, nhận định nào đúng?","Ngành luật phải có đối tượng điều chỉnh và phương pháp điều chỉnh.|Đạo luật phải có đối tượng điều chỉnh và phương pháp điều chỉnh.|@1|@2",0,"Đối tượng và phương pháp điều chỉnh là tiêu chí của ngành luật, không phải của từng đạo luật. ⚠ Đề cương highlight không thống nhất (a và c), nên xác nhận với giảng viên."],
+["Thực khách dựng xe trước cửa quán ăn, không lấy thẻ giữ xe cũng không hỏi chủ quán về việc trông xe. Xe bị trộm lấy mất, chủ quán thoái thác trách nhiệm. Người chủ quán:","Có lỗi cố ý gián tiếp|Có lỗi vô ý do cẩu thả|Có lỗi vô ý do quá tự tin|Không có lỗi",3,"Không có thỏa thuận trông giữ xe nên chủ quán không có lỗi (theo đề cương)."],
+["Ông A kinh doanh hoa cảnh, câu dây điện trần quanh hàng rào để chống trộm, đóng cầu dao từ đêm đến sáng. B đi tiệc về khuya, có hơi men, ngã vào hàng rào bị điện giật chết. Ông A có lỗi gì?",LOI,1,"Ông A không mong muốn nhưng biết trước có thể gây chết người mà vẫn để mặc hậu quả xảy ra → cố ý gián tiếp."],
+["Văn bản nào dưới đây KHÔNG phải là văn bản quy phạm pháp luật?","Quyết định của Tổng kiểm toán Nhà nước|Quyết định của Bộ trưởng|Nghị quyết của Hội đồng thẩm phán Tòa án nhân dân tối cao|Nghị quyết của Hội đồng nhân dân",1,"Bộ trưởng ban hành thông tư, không phải quyết định quy phạm. ⚠ Đề cương highlight không thống nhất, nên xác nhận với giảng viên."],
+["Phương pháp điều chỉnh của ngành luật lao động là:","Quyền uy, mệnh lệnh|Quyền uy, thỏa thuận|Thỏa thuận, mệnh lệnh|Tất cả a, b, c sai.",2,"Luật lao động kết hợp thỏa thuận và mệnh lệnh. ⚠ Đề cương highlight không thống nhất (c và d), nên xác nhận với giảng viên."],
+["Điều kiện để làm phát sinh, thay đổi hay chấm dứt một quan hệ pháp luật:","Có quy phạm pháp luật điều chỉnh quan hệ xã hội tương ứng|Xuất hiện chủ thể pháp luật trong trường hợp cụ thể|Xảy ra sự kiện pháp lý có liên quan|@3",3,"Cần đủ ba điều kiện: quy phạm pháp luật, chủ thể, sự kiện pháp lý. ⚠ Đề cương highlight không thống nhất (a và c), nên xác nhận với giảng viên."],
+["“Năng lực chủ thể của công dân xuất hiện từ lúc được sinh ra.” Đúng hay Sai?",TF,1,"Năng lực pháp luật có từ khi sinh ra, năng lực hành vi thì phụ thuộc độ tuổi và nhận thức. ⚠ Đề cương highlight “Đúng”, nên xác nhận với giảng viên."],
+["Tổng thể quyền tự do và nghĩa vụ của công dân theo quy định của pháp luật tạo thành …","Quy chế pháp lý của công dân.|Địa vị pháp lý của công dân trong xã hội.|Cả a và b sai.|Cả a và b đúng.",3,"Hai cách gọi cùng một khái niệm."],
+["“Người nào quảng cáo gian dối về hàng hóa, dịch vụ gây hậu quả nghiêm trọng đã bị xử phạt hành chính về hành vi này hoặc đã bị kết án về tội này, chưa được xóa án tích mà còn vi phạm thì bị phạt tiền từ 10 đến 100 triệu đồng, cải tạo không giam giữ đến 3 năm.” Bộ phận giả định là:","Người nào quảng cáo gian dối về hàng hóa, dịch vụ|… gây hậu quả nghiêm trọng|… gây hậu quả nghiêm trọng đã bị xử phạt hành chính về hành vi này|… đã bị xử phạt hành chính hoặc bị kết án về tội này, chưa được xóa án tích mà còn vi phạm",3,"Giả định nêu hoàn cảnh, điều kiện; phần hình phạt là chế tài."],
+["Tư cách thể nhân KHÔNG được công nhận cho:","Người chưa trưởng thành|Người mắc bệnh Down|Người ở Việt Nam nhưng không mang quốc tịch Việt Nam|Cả a, b và c đều sai.",3,"Mọi cá nhân đều có tư cách thể nhân."],
+["Tư cách thể nhân KHÔNG được công nhận cho (câu tương tự):","Người chưa trưởng thành|Người mắc bệnh truyền nhiễm|Người nước ngoài sống ở Việt Nam|Cả a, b và c đều sai.",3,"Mọi cá nhân đều có tư cách thể nhân."],
+["Trường hợp nào là hành vi vi phạm pháp luật?","Người 13 tuổi điều khiển xe máy không có bằng lái|Bà A thuê trẻ em dưới 15 tuổi làm việc|Người tâm thần giết người|Cả a, b và c đúng.",1,"Người 13 tuổi và người tâm thần chưa đủ năng lực chủ thể. ⚠ Đề cương highlight a/d, nên xác nhận với giảng viên."],
+["Ông A lái đò già yếu, hôm mưa lũ dù không làm việc vẫn đưa học sinh qua sông, đò lật chết nhiều học sinh. Hành vi khách quan của ông A là:","Chở quá tải|Hành vi góp phần dẫn đến cái chết của những đứa trẻ|Đưa người sang sông trong điều kiện mưa lũ|Cả a, b và c đúng.",2,"Hành vi khách quan là việc ông A đã làm: đưa người qua sông lúc mưa lũ."],
+["Hành vi vi phạm pháp luật KHÔNG thể là:","Một lời nói|Một bất tác vi|Một tư tưởng xấu xa|Cả a, b và c đúng.",2,"Pháp luật chỉ điều chỉnh hành vi, không xử lý tư tưởng. ⚠ Đề cương highlight d, nên xác nhận với giảng viên."],
+["Thợ sửa xe gian manh cố tình sửa phanh gian dối, cẩu thả để khách quay lại sửa tiếp; phanh không an toàn làm xe lao xuống dốc, khách chết. Trách nhiệm pháp lý của thợ sửa xe là:",TN,0,"Gây chết người → trách nhiệm hình sự."],
+["Tiếp tình huống thợ sửa xe ở trên, lỗi của người thợ là:",LOI,1,"Biết hậu quả có thể xảy ra, không mong muốn nhưng để mặc → cố ý gián tiếp."],
+["Một người dùng súng bắn đạn hơi vào rừng săn thú, sơ suất bắn nhầm nhân viên kiểm lâm. Lỗi của người bắn là:",LOI,3,"Không thấy trước hậu quả dù phải thấy trước → vô ý do cẩu thả."],
+["Phương pháp điều chỉnh của luật hình sự là:","Quyền uy|Thương lượng|Mệnh lệnh|Thỏa thuận, thương lượng",2,"Nhà nước dùng mệnh lệnh, quyền uy với người phạm tội."],
+["Anh H từng có tiền án cướp giật tài sản, nay ăn trộm của chị K con gà giá 120.000 đồng. Anh H chịu loại trách nhiệm pháp lý nào?",TN,1,"Theo đề cương: trách nhiệm dân sự (bồi thường)."],
+["Chủ quán lẩu dùng bình gas mini không an toàn để tiết kiệm, phát nổ gây bỏng nặng cho khách. Lỗi của chủ quán là:",LOI,1,"Biết có thể gây hại nhưng vẫn để mặc hậu quả xảy ra → cố ý gián tiếp."],
+["Từ tình huống quán lẩu, hành vi khách quan là:","Gây thương tích cho thực khách|Không tuân thủ quy định về an toàn thực phẩm|Sử dụng bình gas không đủ an toàn|Không có hành vi khách quan",2,"Hành vi là việc chủ quán đã làm: dùng bình gas không an toàn."],
+["Từ tình huống quán lẩu, loại trách nhiệm pháp lý là:","Hình sự|Hành chính và dân sự|Dân sự|Kỷ luật",1,"Phạt hành chính và bồi thường thiệt hại."],
+["Yếu tố nào KHÔNG thể hiện nội dung mối quan hệ nhân quả giữa hành vi trái pháp luật và thiệt hại cho xã hội?","Thiệt hại của xã hội là kết quả tất yếu|Hành vi trái pháp luật là nguyên nhân trực tiếp|Hậu quả phù hợp với mục đích của chủ thể|Hành vi xảy ra trước sự thiệt hại",2,"Hành vi phải xảy ra trước thiệt hại; hậu quả không cần phù hợp mục đích chủ thể. ⚠ Đề cương highlight d, nên xác nhận với giảng viên."],
+["Năng lực hành vi của pháp nhân xuất hiện khi:","Được cấp con dấu và mã số thuế|Cùng với năng lực pháp luật|Có quyết định thành lập pháp nhân|Cả a, b và c đều đúng.",3,"Theo đề cương: cả ba."],
+["Những bảo đảm đối với pháp chế XHCN là những … khách quan của sự phát triển xã hội, và những … do Nhà nước, tổ chức xã hội tạo ra, nhằm đảm bảo các chủ thể … nghiêm chỉnh pháp luật.","điều kiện; phương tiện; thực hiện|yêu cầu, điều kiện; thực hiện|yêu cầu; phương tiện; chấp hành|Cả A và B đều đúng.",0,"Điều kiện khách quan + phương tiện do Nhà nước tạo ra."],
+["Văn bản áp dụng pháp luật có tính …, áp dụng một lần đối với cá nhân, tổ chức cụ thể trong những trường hợp …","Cá biệt, xác định|Bắt buộc, cụ thể|Bắt buộc, xác định|Cả A, B và C đúng.",0,"Cá biệt, xác định."],
+["Luật hình sự điều chỉnh quan hệ xã hội giữa:","Cá nhân với nhà nước|Nhà nước và người phạm tội|Các cơ quan nhà nước|Cả A, B và C đúng.",1,"Nhà nước và người phạm tội."],
+["Văn bản quy phạm pháp luật do cơ quan nhà nước ở trung ương ban hành có hiệu lực kể từ:","Sau 45 ngày kể từ ngày công bố hoặc ký ban hành|Được quy định trong bản thân văn bản|Ngày đăng công báo|Cả A, B và C đúng.",3,"Theo đề cương: cả ba mốc."],
+["Đặc điểm của hành vi tham nhũng là:","Là hành vi của người có chức vụ, quyền hạn|Người có chức vụ, quyền hạn lợi dụng chức vụ, quyền hạn làm trái pháp luật vì vụ lợi|Cả A và B đúng.|Cả A và B sai.",2,"Cả hai là đặc điểm."],
+["“Năng lực hành vi là những khả năng của chủ thể pháp luật để thực hiện những năng lực pháp luật.” Đúng hay Sai?",TF,0,"Theo đề cương: Đúng."],
+["Bộ luật hình sự quy định hành vi nào là tội phạm về tham nhũng?","Nhận hối lộ; Giả mạo trong công tác vì vụ lợi|Nhũng nhiễu vì vụ lợi; Nhận hối lộ|Nhũng nhiễu vì vụ lợi; Môi giới hối lộ|Cả A, B và C đúng.",0,"Nhận hối lộ và giả mạo trong công tác nằm trong danh sách 7 tội tham nhũng. ⚠ Đề cương highlight a/d, nên xác nhận với giảng viên."],
+["A và B bạn nhậu, cãi nhau, A cầm chai rượu đập mạnh nhiều lần vào đầu B, máu chảy nhiều, A bỏ mặc B. B chết trên đường cấp cứu. A có lỗi gì?",LOI,1,"A không mong muốn B chết nhưng bỏ mặc hậu quả → cố ý gián tiếp."],
+["Anh B uống rượu say lái xe về, gây tai nạn giao thông. Lỗi của anh B là:",LOI,3,"Theo đề cương: vô ý do cẩu thả."],
+["Bác sĩ A kê sai thuốc cho bệnh nhân C. Lỗi của bác sĩ A là:",LOI,2,"Theo đề cương: vô ý do quá tự tin."],
+["“Hành vi hợp pháp là những … phù hợp với trật tự pháp luật, mà sự xuất hiện của chúng dẫn đến sự hình thành, thay đổi hay … quyền và nghĩa vụ pháp lý.”","sự kiện pháp lý / chấm dứt|sự biến / chấm dứt|hành vi / điều chỉnh|Cả a, b và c đều đúng.",0,"Hành vi hợp pháp là một loại sự kiện pháp lý."],
+["Đặc điểm của áp dụng pháp luật là:","Hoạt động mang tính tổ chức, thể hiện quyền lực nhà nước|Tiến hành theo ý chí đơn phương của cơ quan nhà nước có thẩm quyền|Hoạt động có tính sáng tạo|Cả a, b và c đều đúng.",3,"Cả ba là đặc điểm."],
+["Văn bản áp dụng pháp luật có đặc điểm:","Là một yếu tố của sự kiện pháp lý phức tạp|Được bảo đảm thực hiện bằng cưỡng chế nhà nước|Có tính cá biệt, áp dụng một lần đối với chủ thể cụ thể|Cả a, b và c đều đúng.",3,"Cả ba là đặc điểm."],
+["Hành vi vi phạm pháp luật luôn là hành vi … của con người, thể hiện bằng … hoặc không hành động.","xác định / hành động|pháp lý / hành động|Cả a và b đều đúng|Cả a và b đều sai",2,"Theo đề cương: cả hai đều đúng."],
+["Chủ thể của vi phạm hành chính là:","các cá nhân, tổ chức|pháp nhân thương mại|Cả a và b sai.|Cả a và b đúng.",3,"Cá nhân, tổ chức (trong đó có pháp nhân)."],
+["Tội phạm về tham nhũng gồm bao nhiêu tội danh?","5|6|7|8",2,"7 tội: tham ô, nhận hối lộ, lạm dụng chức vụ chiếm đoạt tài sản, lợi dụng chức vụ khi thực hiện công vụ, lạm quyền, lợi dụng ảnh hưởng để trục lợi, giả mạo trong công tác."],
+["Hành vi tham nhũng trong khu vực NGOÀI nhà nước KHÔNG bao gồm:","Tham ô tài sản|Nhận hối lộ|Đưa hối lộ, môi giới hối lộ để giải quyết công việc của doanh nghiệp mình|Nhũng nhiễu vì vụ lợi",3,"Khu vực ngoài nhà nước chỉ có: tham ô, nhận hối lộ, đưa/môi giới hối lộ."]
+];
+// Điền khuyết: đáp án đặt trong {...}
+const F=[
+"Chủ thể của quan hệ pháp luật là {các bên} tham gia quan hệ pháp luật nhằm thỏa mãn {quyền lợi} của mình trên cơ sở {chấp thuận} thực hiện những {nghĩa vụ} do pháp luật quy định.",
+"Quy phạm pháp luật là quy tắc xử sự chung, có hiệu lực {bắt buộc chung}, được sử dụng {nhiều lần} trong cuộc sống, chỉ ra {quyền} và {nghĩa vụ} của các bên tham gia quan hệ xã hội mà nó điều chỉnh.",
+"Pháp chế XHCN là {phương tiện} cần thiết để {bảo vệ} và mở rộng dân chủ, {phát huy} quyền làm chủ của nhân dân.",
+"Nhà nước pháp quyền XHCN Việt Nam là Nhà nước mà quyền lực nhà nước là {thống nhất}, có sự {phân công}, {phối hợp} giữa các cơ quan nhà nước trong việc thực hiện quyền lập pháp, hành pháp và tư pháp.",
+"Văn bản quy phạm pháp luật là văn bản do cơ quan nhà nước ban hành theo {thẩm quyền}, {trình tự}, {hình thức}, {thủ tục} được quy định trong pháp luật.",
+"Nội dung của quan hệ pháp luật được cấu thành bởi các {quyền chủ thể} và các {nghĩa vụ pháp lý} của các chủ thể, được đảm bảo bằng sự {cưỡng chế} của nhà nước.",
+"Lỗi là trạng thái {tâm lý}, phản ánh thái độ {tiêu cực} của chủ thể đối với hành vi {gây ra} của mình và đối với {hậu quả} do hành vi trái pháp luật đó gây ra.",
+"Quy định là phần nêu ra các quy tắc (cách thức) {xử sự}, buộc mọi người phải {tuân theo} khi ở vào hoàn cảnh nêu trong phần giả định.",
+"Chế tài là phần nêu lên {những biện pháp} tác động mà nhà nước dự kiến sẽ {áp dụng} đối với chủ thể {không thực hiện} đúng mệnh lệnh nêu ở phần quy định.",
+"Khách thể của quan hệ pháp luật là những {lợi ích vật chất}, chính trị, tinh thần mà các công dân, tổ chức mong muốn đạt được nhằm {thỏa mãn} nhu cầu của mình khi tham gia quan hệ pháp luật.",
+"{Quyền chủ thể} là khả năng {xử sự} của các cá nhân, tổ chức được quy phạm pháp luật {quy định trước} và được Nhà nước bảo vệ bằng sự {cưỡng chế}.",
+"Nghĩa vụ pháp lý của chủ thể là cách xử sự {bắt buộc} được quy phạm pháp luật {xác định} trước mà chủ thể phải {tiến hành} nhằm đáp ứng quyền của các chủ thể khác.",
+"Sự biến là những sự kiện pháp lý xuất hiện {không phụ thuộc} vào {ý chí chủ quan} của chủ thể, nhưng sự hiện diện của chúng đem đến những {hậu quả} pháp lý nhất định.",
+"Quan hệ pháp luật là {hình thức} pháp lý của các quan hệ xã hội xuất hiện dưới {tác động} điều chỉnh của quy phạm pháp luật và {sự kiện pháp lý}.",
+"Tuân thủ pháp luật là hình thức {thực hiện pháp luật}, đòi hỏi các chủ thể phải {kiềm chế} để không thực hiện những hành vi mà pháp luật {ngăn cấm}.",
+"Tham nhũng là hành vi của người có {chức vụ, quyền hạn} đã lợi dụng chức vụ, quyền hạn của mình làm trái pháp luật vì {vụ lợi}.",
+"Truy cứu trách nhiệm pháp lý là {áp dụng} những biện pháp {cưỡng chế} đã được quy định trong phần {chế tài} của quy phạm pháp luật đối với chủ thể có hành vi {vi phạm pháp luật}.",
+"Áp dụng pháp luật tương tự là {biện pháp} mang tính {tạm thời} nhằm khắc phục những {lỗ hổng} của pháp luật.",
+"Năng lực pháp luật là toàn bộ những {khả năng} của chủ thể được {hưởng} các quyền và phải {gánh vác} các nghĩa vụ mà Nhà nước quy định {trước khi} tham gia quan hệ pháp luật.",
+"Khách thể của sự điều chỉnh pháp luật là những {quan hệ xã hội} mà pháp luật {hướng tới}, tác động tới.",
+"Sự kiện pháp lý là những điều kiện, hoàn cảnh, tình huống, sự kiện, hành vi cụ thể, thường được ghi nhận trong phần {giả định} của quy phạm pháp luật, mà sự {xuất hiện} hay {mất đi} của nó gắn liền với việc hình thành, {thay đổi} hoặc chấm dứt quan hệ pháp luật.",
+"Hành vi hợp pháp là hành vi {tuân thủ} đúng quy định của pháp luật, hoặc là sự {kiềm chế} không hành động {vi phạm} quy định của pháp luật, tạo {hậu quả} pháp lý tích cực.",
+"Pháp chế XHCN là một {chế độ} đặc biệt của đời sống chính trị - xã hội, trong đó mọi chủ thể phải tôn trọng và thực hiện pháp luật một cách {thường xuyên}, nghiêm chỉnh, {triệt để}, chính xác, đầy đủ và thống nhất.",
+"Pháp chế XHCN chỉ được tăng cường khi hiệu lực điều chỉnh của {hệ thống quy phạm pháp luật} được đảm bảo bởi sự {tuân thủ} pháp luật của tất cả các {chủ thể} pháp luật.",
+"Quyền chủ thể là {khả năng} xử sự của chủ thể theo những {cách thức} nhất định được pháp luật {cho phép} và đảm bảo bằng sự {cưỡng chế} của Nhà nước.",
+"Vi phạm pháp luật là hành vi {trái} pháp luật, {có lỗi}, do chủ thể có {đầy đủ} năng lực chủ thể thực hiện một cách {cố ý} hoặc {vô ý}, gây thiệt hại cho xã hội.",
+"Mặt chủ quan của vi phạm pháp luật là trạng thái {tâm lý}, {ý chí} của người thực hiện hành vi và đối với {hậu quả} của hành vi đó.",
+"Dân chủ XHCN là {cơ sở}, là nền tảng để {củng cố} và tăng cường nền pháp chế XHCN."
+];
+const $=s=>document.querySelector(s),app=$('#app');
+const ls=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let wrong=new Set(ls('w',[])),st=ls('st',{ok:0,tot:0}),T=null;
+const save=()=>{sv('w',[...wrong]);sv('st',st)};
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const idx=n=>[...Array(n).keys()];
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const head=t=>`<div class="top"><button id="hm">← Menu</button><b>${t}</b></div>`;
+const bindHome=()=>{$('#hm').onclick=home};
+function home(){
+ clearInterval(T);
+ const pct=st.tot?Math.round(st.ok/st.tot*100):0;
+ app.innerHTML=`<h1>⚖️ Ôn thi Pháp luật đại cương</h1><div class="mut">${Q.length} câu trắc nghiệm · ${F.length} câu điền khuyết · Tiến độ lưu trên máy bạn</div>
+ <div class="card">Đúng ngay lần đầu: <b>${st.ok}/${st.tot}</b> (${pct}%) · Câu cần ôn lại: <b>${wrong.size}</b></div>
+ <div class="menu">
+ <button id="m1">📖 Học tuần tự<small>Chọn đến khi đúng + giải thích</small></button>
+ <button id="m2">🔀 Học ngẫu nhiên<small>Xáo trộn toàn bộ câu hỏi</small></button>
+ <button id="m3">📝 Thi thử 50 câu<small>Ngẫu nhiên, tính giờ, chấm điểm</small></button>
+ <button id="m4">✍️ Điền khuyết<small>${F.length} câu, không cần gõ đúng dấu</small></button>
+ <button id="m5">🔁 Ôn câu sai (${wrong.size})<small>Làm đúng lần đầu thì được gỡ khỏi danh sách</small></button>
+ <button id="m6">🌓 Đổi giao diện sáng/tối</button></div>`;
+ $('#m1').onclick=()=>learn(idx(Q.length),'Học tuần tự');
+ $('#m2').onclick=()=>learn(shuf(idx(Q.length)),'Học ngẫu nhiên');
+ $('#m3').onclick=exam;$('#m4').onclick=fill;
+ $('#m5').onclick=()=>learn(shuf([...wrong]),'Ôn câu sai');
+ $('#m6').onclick=()=>{const r=document.documentElement,d=getComputedStyle(r).colorScheme.includes('dark')||r.dataset.theme==='dark';r.dataset.theme=d?'light':'dark'};
+}
+function learn(ids,t){
+ if(!ids.length){app.innerHTML=head(t)+'<div class="card">Không có câu nào ở đây 🎉</div>';bindHome();return}
+ let i=0,tried=[],done=false;
+ const draw=()=>{
+  const id=ids[i],[s,o,a,e]=Q[id],opts=o.split('|').map(ex);
+  app.innerHTML=head(`${t} · ${i+1}/${ids.length}`)+`<div class="bar"><i style="width:${(i+(done?1:0))/ids.length*100}%"></i></div><div class="card"><p class="q">${s}</p>`+
+  opts.map((x,k)=>`<button class="opt ${tried.includes(k)?'bad':''} ${done&&k==a?'ok':''}" data-k="${k}" ${tried.includes(k)||done?'disabled':''}>${'abcd'[k]}. ${x}</button>`).join('')+
+  `<div class="fb">${done?'<b class="g">✔ Chính xác!</b> '+e:tried.length?'<b class="r">✘ Chưa đúng, chọn lại nhé.</b>':''}</div>`+
+  (done?`<button class="pri" id="nx">${i+1<ids.length?'Câu tiếp →':'Hoàn thành'}</button>`:'')+'</div>';
+  bindHome();
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+   const k=+b.dataset.k,first=!tried.length;
+   if(first)st.tot++;
+   if(k==a){if(first){st.ok++;if(t==='Ôn câu sai')wrong.delete(id)}done=true}else{wrong.add(id);tried.push(k)}
+   save();draw()});
+  if(done)$('#nx').onclick=()=>{i++;tried=[];done=false;i>=ids.length?home():draw();scrollTo(0,0)};
+ };draw();
+}
+function exam(){
+ const ids=shuf(idx(Q.length)).slice(0,50),ans={};let sec=0;
+ const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+ app.innerHTML=head(`Thi thử · <span id="tm">0:00</span>`)+ids.map((id,n)=>{const [s,o]=Q[id];
+  return `<div class="card"><p class="q">Câu ${n+1}. ${s}</p>`+o.split('|').map((x,k)=>`<button class="opt" data-n="${n}" data-k="${k}">${'abcd'[k]}. ${ex(x)}</button>`).join('')+'</div>'}).join('')+
+  `<button class="pri" id="sb">Nộp bài</button>`;
+ bindHome();clearInterval(T);T=setInterval(()=>{$('#tm').textContent=fmt(++sec)},1000);
+ app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const n=b.dataset.n;ans[n]=+b.dataset.k;
+  app.querySelectorAll(`.opt[data-n="${n}"]`).forEach(x=>x.classList.toggle('sel',x===b))});
+ $('#sb').onclick=()=>{
+  const un=ids.length-Object.keys(ans).length;
+  if(un&&!confirm(`Còn ${un} câu chưa trả lời. Vẫn nộp bài?`))return;
+  clearInterval(T);let ok=0,bad=[];
+  ids.forEach((id,n)=>{if(ans[n]===Q[id][2])ok++;else{bad.push([n,id]);wrong.add(id)}});
+  st.tot+=ids.length;st.ok+=ok;save();
+  const sc=(ok/ids.length*10).toFixed(2);
+  app.innerHTML=head('Kết quả')+`<div class="card"><div class="score">${sc}/10</div>Đúng ${ok}/${ids.length} · Thời gian ${fmt(sec)}<br><button class="pri" id="again">Thi lại đề mới</button><button class="pri" id="rv">Ôn các câu sai</button></div>`+
+  bad.map(([n,id])=>{const [s,o,a,e]=Q[id],p=ans[n],os=o.split('|').map(ex);
+   return `<div class="card"><p class="q">Câu ${n+1}. ${s}</p><div class="r">Bạn chọn: ${p==null?'(bỏ trống)':'abcd'[p]+'. '+os[p]}</div><div class="g">Đáp án: ${'abcd'[a]}. ${os[a]}</div><div class="mut">${e}</div></div>`}).join('');
+  bindHome();$('#again').onclick=exam;$('#rv').onclick=()=>learn(bad.map(x=>x[1]),'Ôn câu sai');scrollTo(0,0)};
+}
+function fill(){
+ const ids=shuf(idx(F.length));let i=0;
+ const draw=()=>{
+  const ans=[];const html=F[ids[i]].replace(/\{(.+?)\}/g,(m,a)=>{ans.push(a);return `<input class="bl" data-i="${ans.length-1}" autocomplete="off" autocapitalize="off">`});
+  app.innerHTML=head(`Điền khuyết · ${i+1}/${ids.length}`)+`<div class="bar"><i style="width:${i/ids.length*100}%"></i></div><div class="card"><p class="q" style="line-height:2.2">${html}</p><div class="fb" id="fb"></div><button class="pri" id="ck">Kiểm tra</button><button class="pri" id="sh" style="background:var(--mut)">Hiện đáp án</button><button class="pri" id="nx" style="display:none">${i+1<ids.length?'Câu tiếp →':'Hoàn thành'}</button></div>`;
+  bindHome();const ins=[...app.querySelectorAll('.bl')];ins[0].focus();
+  const next=()=>{$('#nx').style.display='';};
+  ins.forEach(x=>x.addEventListener('keydown',e=>{if(e.key==='Enter')$('#ck').click()}));
+  $('#ck').onclick=()=>{let ok=0;ins.forEach((x,k)=>{const g=norm(x.value)===norm(ans[k]);x.classList.toggle('ok',g);x.classList.toggle('bad',!g);if(g)ok++});
+   $('#fb').innerHTML=ok===ins.length?'<b class="g">✔ Đúng hết!</b>':`<b class="r">Đúng ${ok}/${ins.length} ô.</b> Sửa các ô đỏ hoặc bấm “Hiện đáp án”.`;if(ok===ins.length)next()};
+  $('#sh').onclick=()=>{ins.forEach((x,k)=>{x.value=ans[k];x.classList.remove('bad');x.classList.add('ok')});next()};
+  $('#nx').onclick=()=>{i++;i>=ids.length?home():draw();scrollTo(0,0)};
+ };draw();
+}
+home();
+</script></body></html>
